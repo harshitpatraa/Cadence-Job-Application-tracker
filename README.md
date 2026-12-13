@@ -4,7 +4,7 @@ A job application tracker for students and early-career developers. Keep every a
 
 [![CI](https://github.com/YOUR-USERNAME/cadence/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR-USERNAME/cadence/actions/workflows/ci.yml)
 
-**Live demo:** https://YOUR-APP.vercel.app
+**Live demo:** (https://cadence-job-application-tracker.onrender.com/)
 
 <!-- Add your screenshots to docs/screenshots (see the README there), then these will show. -->
 ![Dashboard](docs/screenshots/dashboard.png)
