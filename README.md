@@ -30,7 +30,7 @@ A job application tracker for students and early-career developers. Keep every a
 | Email and jobs | Nodemailer, node-cron |
 | Resume parsing | multer (uploads), unpdf (PDF), mammoth (DOCX) |
 | Quality | node:test, GitHub Actions CI, OpenAPI document checked against the code |
-| Hosting | Vercel (client), Render (API), MongoDB Atlas (database) |
+| Hosting | Render (client), Render (API), MongoDB Atlas (database) |
 
 ## Engineering highlights
 
@@ -125,9 +125,3 @@ client/src
 docs/            OpenAPI spec, deployment guide, screenshots
 ```
 
-## Known limitations
-
-- Reminders run inside the API process, so they only go out while the server is awake (see the deployment guide for a free keep-awake monitor).
-- Dates are stored as calendar days (UTC), and reminder times follow one server timezone setting rather than a per-person timezone.
-- No password reset or email verification yet.
-- The resume score is an estimate from common ATS checks, not any company's real software, and it favours software resumes. See [docs/RESUME_SCORING.md](docs/RESUME_SCORING.md).
