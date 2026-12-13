@@ -6,11 +6,6 @@ A job application tracker for students and early-career developers. Keep every a
 
 **Live demo:** https://cadence-job-application-tracker.onrender.com/
 
-<!-- Add your screenshots to docs/screenshots (see the README there), then these will show. -->
-![Dashboard](docs/screenshots/dashboard.png)
-![Kanban board](docs/screenshots/board.png)
-![Analytics](docs/screenshots/analytics.png)
-
 ## Features
 
 - **Applications:** add, edit and delete, with stage, job type, work mode, location, stipend, dates, source, link and notes. A searchable, sortable, paginated table with filters kept in the URL.
