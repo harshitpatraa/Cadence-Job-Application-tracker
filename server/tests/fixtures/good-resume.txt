@@ -1,0 +1,34 @@
+Asha Rao
+asha.rao@example.com | +91 98765 43210 | linkedin.com/in/asharao | github.com/asharao
+
+SUMMARY
+Second-year B.Tech Computer Science student building full-stack web applications with React, Node.js and MongoDB.
+
+EDUCATION
+B.Tech in Computer Science and Engineering, Example Institute of Technology, Delhi (2024 - 2028)
+CGPA: 8.6 / 10
+
+SKILLS
+Languages: JavaScript, TypeScript, Python, Java, SQL
+Frameworks: React, Node.js, Express, Tailwind CSS
+Databases and tools: MongoDB, PostgreSQL, Git, GitHub, Docker, Postman
+Core: Data Structures and Algorithms, OOP, REST APIs, DBMS
+
+EXPERIENCE
+Web Development Intern, Example Startup Pvt Ltd (Jun 2026 - Aug 2026)
+- Built 6 REST API endpoints with Node.js and Express, serving 2,000+ daily requests
+- Reduced page load time by 35% by adding Redis caching and optimising MongoDB queries
+- Collaborated with 4 engineers in Agile sprints and reviewed 20+ pull requests
+
+PROJECTS
+Cadence - Job Application Tracker (React, Node.js, Express, MongoDB)
+- Designed a Kanban board with drag-and-drop ordering that saves card positions with a single database write
+- Implemented JWT authentication with rotating refresh tokens and rate limiting
+- Wrote 120+ automated tests and set up a CI pipeline with GitHub Actions
+Algorithm Visualiser (JavaScript, HTML, CSS)
+- Developed an interactive tool that visualises 10 sorting and graph algorithms for 500+ users
+
+ACHIEVEMENTS
+- Solved 300+ problems on LeetCode and Codeforces
+- Finalist, college hackathon 2026 (top 10 of 60 teams)
+

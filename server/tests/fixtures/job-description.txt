@@ -1,0 +1,17 @@
+Backend Developer Intern
+
+We are looking for a backend intern to join our platform team.
+
+Responsibilities
+- Build and maintain REST APIs using Node.js and Express
+- Design MongoDB schemas and write efficient queries
+- Write unit tests and integration tests
+- Work with Docker and CI/CD pipelines in an Agile team
+
+Requirements
+- Strong knowledge of JavaScript or TypeScript and Node.js
+- Experience with MongoDB or PostgreSQL
+- Understanding of data structures, algorithms and REST API design
+- Familiarity with Git, Docker and AWS is a plus
+- Experience with Kubernetes and GraphQL preferred
+- Good communication skills and teamwork

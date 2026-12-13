@@ -1,0 +1,156 @@
+%-------------------------
+% Resume in LaTeX, in the style of Jake's popular single-column template
+%-------------------------
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Ensure that generate pdf is machine readable/ATS parsable
+\pdfgentounicode=1
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubSubheading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%-------------------------------------------
+%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    \textbf{\Huge \scshape Asha Rao} \\ \vspace{1pt}
+    \small +91 98765 43210 $|$ \href{mailto:asha.rao@example.com}{\underline{asha.rao@example.com}} $|$
+    \href{https://linkedin.com/in/asharao}{\underline{linkedin.com/in/asharao}} $|$
+    \href{https://github.com/asharao}{\underline{github.com/asharao}}
+\end{center}
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Example Institute of Technology}{Delhi, India}
+      {B.Tech in Computer Science and Engineering; CGPA: 8.6/10}{Aug. 2024 -- May 2028}
+  \resumeSubHeadingListEnd
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Web Development Intern}{Jun. 2026 -- Aug. 2026}
+      {Example Startup Pvt Ltd}{Remote}
+      \resumeItemListStart
+        \resumeItem{Built 6 REST API endpoints with Node.js and Express, serving 2,000+ daily requests}
+        \resumeItem{Reduced page load time by 35\% by adding Redis caching and optimising MongoDB queries}
+        \resumeItem{Collaborated with 4 engineers in Agile sprints and reviewed 20+ pull requests}
+      \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+%-----------PROJECTS-----------
+\section{Projects}
+    \resumeSubHeadingListStart
+      \resumeProjectHeading
+          {\textbf{Cadence -- Job Application Tracker} $|$ \emph{React, Node.js, Express, MongoDB}}{2026}
+          \resumeItemListStart
+            \resumeItem{Designed a Kanban board with drag-and-drop ordering that saves card positions with a single database write}
+            \resumeItem{Implemented JWT authentication with rotating refresh tokens and rate limiting}
+            \resumeItem{Wrote 120+ automated tests and set up a CI pipeline with GitHub Actions}
+          \resumeItemListEnd
+      \resumeProjectHeading
+          {\textbf{Algorithm Visualiser} $|$ \emph{JavaScript, HTML, CSS}}{2025}
+          \resumeItemListStart
+            \resumeItem{Developed an interactive tool that visualises 10 sorting and graph algorithms for 500+ users}
+          \resumeItemListEnd
+    \resumeSubHeadingListEnd
+
+%-----------PROGRAMMING SKILLS-----------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbf{Languages}{: JavaScript, TypeScript, Python, Java, SQL} \\
+     \textbf{Frameworks}{: React, Node.js, Express, Tailwind CSS} \\
+     \textbf{Databases and Tools}{: MongoDB, PostgreSQL, Git, GitHub, Docker, Postman} \\
+     \textbf{Core}{: Data Structures and Algorithms, OOP, REST APIs, DBMS}
+    }}
+ \end{itemize}
+
+%-----------ACHIEVEMENTS-----------
+\section{Achievements}
+ \resumeSubHeadingListStart
+   \resumeItem{Solved 300+ problems on LeetCode and Codeforces}
+   \resumeItem{Finalist, college hackathon 2026 (top 10 of 60 teams)}
+ \resumeSubHeadingListEnd
+
+\end{document}

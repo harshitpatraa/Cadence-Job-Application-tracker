@@ -1,0 +1,28 @@
+# Runs MongoDB and the API together: `docker compose up --build`, then start the client with `npm run dev`
+# inside client/ (it proxies /api to localhost:5000). Not needed for normal development.
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+
+  api:
+    build: ./server
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    ports:
+      - '5000:5000'
+    environment:
+      NODE_ENV: development # keeps cookies usable over plain http://localhost
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/cadence
+      CLIENT_URL: http://localhost:5173
+      JWT_ACCESS_SECRET: local-development-access-secret-change-me
+      JWT_REFRESH_SECRET: local-development-refresh-secret-change-me
+
+volumes:
+  mongo-data:

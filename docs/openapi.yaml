@@ -1,0 +1,590 @@
+openapi: 3.0.3
+info:
+  title: Cadence API
+  version: 1.0.0
+  description: |
+    REST API for the Cadence job application tracker.
+
+    **Authentication.** Sign in with `POST /auth/login` (or register). The server sets two httpOnly cookies:
+    a short-lived `accessToken` and a long-lived `refreshToken` (sent only to `/api/auth`). When the access
+    token expires, call `POST /auth/refresh`. Refresh tokens rotate on every use, and reusing an old one
+    revokes every session for that account.
+
+    **Responses** always use `{ "success": true, "data": ... }` or `{ "success": false, "message": ..., "code": ..., "errors": [...] }`.
+servers:
+  - url: /api
+    description: Same origin as the web app
+tags:
+  - name: Auth
+  - name: Applications
+  - name: Board
+  - name: Interviews
+  - name: Analytics
+  - name: Resume
+  - name: Settings
+security:
+  - cookieAuth: []
+
+paths:
+  /health:
+    get:
+      tags: [Auth]
+      summary: Health check
+      security: []
+      responses:
+        '200': { description: The API is running }
+
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Create an account and sign in
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credentials' }
+      responses:
+        '201': { $ref: '#/components/responses/UserSession' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '409': { description: Email already registered (code EMAIL_TAKEN), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Sign in
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/UserSession' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { description: Incorrect email or password (code INVALID_CREDENTIALS), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate the refresh token and issue a new access token
+      security: []
+      description: Uses the `refreshToken` cookie. Replaying a token that was already rotated returns 401 (REFRESH_REUSED) and signs out every session.
+      responses:
+        '200': { $ref: '#/components/responses/UserSession' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke the current refresh token and clear the cookies
+      security: []
+      responses:
+        '200': { description: Signed out }
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: The signed-in user
+      responses:
+        '200': { $ref: '#/components/responses/UserSession' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /applications:
+    get:
+      tags: [Applications]
+      summary: List applications (paginated)
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+        - { name: q, in: query, description: Matches company, role or location, schema: { type: string, maxLength: 100 } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/Status' } }
+        - { name: jobType, in: query, schema: { $ref: '#/components/schemas/JobType' } }
+        - { name: sortBy, in: query, schema: { type: string, enum: [updatedAt, createdAt, appliedDate, company, role, status], default: updatedAt } }
+        - { name: sortDir, in: query, schema: { type: string, enum: [asc, desc], default: desc } }
+      responses:
+        '200':
+          description: A page of applications
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/Application' } }
+                      pagination: { $ref: '#/components/schemas/Pagination' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Applications]
+      summary: Add an application (placed at the top of its board column)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApplicationInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Application' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /applications/stats:
+    get:
+      tags: [Applications]
+      summary: Totals for the dashboard
+      responses:
+        '200': { description: Counts by stage plus in-progress, interviews, offers, applied this week and upcoming interviews }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /applications/options:
+    get:
+      tags: [Applications]
+      summary: Lightweight list (id, company, role, status) for dropdowns
+      responses:
+        '200': { description: Up to 500 applications }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /applications/board:
+    get:
+      tags: [Board]
+      summary: All applications grouped by stage, in saved order
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: jobType, in: query, schema: { $ref: '#/components/schemas/JobType' } }
+      responses:
+        '200': { description: "`columns` maps each stage to its cards. Cards include `nextInterviewAt`." }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /applications/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Applications]
+      summary: One application
+      responses:
+        '200': { $ref: '#/components/responses/Application' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Applications]
+      summary: Partial update. Send null (or an empty string) to clear a field.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApplicationInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Application' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Applications]
+      summary: Delete an application and its interviews
+      responses:
+        '200': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /applications/{id}/move:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    patch:
+      tags: [Board]
+      summary: Move a card to a stage and position
+      description: |
+        Send the cards directly above (`prevId`) and below (`nextId`) the drop position in the destination column.
+        The card gets an order value between theirs, so only one document is written. If the gap is too small the
+        whole column is renumbered. Neighbours that are not in the destination column return 409 (BOARD_STALE).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { $ref: '#/components/schemas/Status' }
+                prevId: { type: string, nullable: true }
+                nextId: { type: string, nullable: true }
+      responses:
+        '200': { $ref: '#/components/responses/Application' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: The board changed. Refresh and try again. }
+
+  /interviews:
+    get:
+      tags: [Interviews]
+      summary: List interviews
+      parameters:
+        - { name: when, in: query, description: "upcoming = still scheduled and in the future; past = everything else", schema: { type: string, enum: [upcoming, past, all], default: upcoming } }
+        - { name: application, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+      responses:
+        '200': { description: A page of interviews with a summary of their application }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Interviews]
+      summary: Schedule an interview
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InterviewInput' }
+      responses:
+        '201': { description: Scheduled }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /interviews/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    patch:
+      tags: [Interviews]
+      summary: Partial update. Changing `scheduledAt` re-arms the reminder.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InterviewInput' }
+      responses:
+        '200': { description: Updated }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Interviews]
+      summary: Delete an interview
+      responses:
+        '200': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /analytics:
+    get:
+      tags: [Analytics]
+      summary: Funnel, rates, weekly applications and breakdowns
+      parameters:
+        - { name: range, in: query, schema: { type: string, enum: ['30d', '90d', '12m', all], default: '90d' } }
+      responses:
+        '200': { description: Analytics for the chosen range }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /resume-checks:
+    get:
+      tags: [Resume]
+      summary: List saved resume checks (newest first)
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+      responses:
+        '200': { description: A page of check summaries (score, label, file name, job title, linked application) }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Resume]
+      summary: Score a resume (upload a file or paste text)
+      description: |
+        Send `multipart/form-data` with a `resume` file (PDF, DOCX, LaTeX `.tex` or TXT, up to 5 MB, PDFs up to 10 pages)
+        or a `text` field with the pasted resume. Pasted LaTeX source is detected and converted. LaTeX is converted to
+        text without being compiled. Optionally add `jobDescription`, `jobTitle` and `application`
+        (the id of one of your applications). The file is read in memory and not stored; only the extracted
+        text is saved so the resume can be re-checked against other jobs.
+
+        This is an estimate based on common ATS checks, not the output of any specific company's software.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                resume: { type: string, format: binary }
+                text: { type: string, maxLength: 30000 }
+                jobDescription: { type: string, maxLength: 10000 }
+                jobTitle: { type: string, maxLength: 120 }
+                application: { type: string }
+          application/json:
+            schema:
+              type: object
+              properties:
+                text: { type: string, maxLength: 30000 }
+                jobDescription: { type: string, maxLength: 10000 }
+                jobTitle: { type: string, maxLength: 120 }
+                application: { type: string }
+      responses:
+        '201': { $ref: '#/components/responses/ResumeCheck' }
+        '400': { description: Invalid input, no resume given (RESUME_REQUIRED), unsupported file (UNSUPPORTED_FILE) or too many pages (TOO_MANY_PAGES), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '413': { description: File larger than 5 MB (FILE_TOO_LARGE) }
+        '422': { description: The file could not be read (UNREADABLE_FILE) }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /resume-checks/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Resume]
+      summary: One check with the full breakdown
+      responses:
+        '200': { $ref: '#/components/responses/ResumeCheck' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Resume]
+      summary: Delete a check and the resume text saved with it
+      responses:
+        '200': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /resume-checks/{id}/rescore:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [Resume]
+      summary: Re-check a saved resume against a different job description
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                jobDescription: { type: string, maxLength: 10000 }
+                jobTitle: { type: string, maxLength: 120 }
+                application: { type: string }
+      responses:
+        '201': { $ref: '#/components/responses/ResumeCheck' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /settings:
+    get:
+      tags: [Settings]
+      summary: Reminder preferences and whether email is configured on the server
+      responses:
+        '200': { description: Settings }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    patch:
+      tags: [Settings]
+      summary: Update reminder preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reminders]
+              properties:
+                reminders:
+                  type: object
+                  properties:
+                    enabled: { type: boolean }
+                    followUps: { type: boolean }
+                    interviews: { type: boolean }
+                    interviewLeadHours: { type: integer, minimum: 1, maximum: 72 }
+      responses:
+        '200': { description: Updated settings }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /settings/test-email:
+    post:
+      tags: [Settings]
+      summary: Send a test email to the signed-in user
+      responses:
+        '200': { description: Sent }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { description: Email is not configured on the server (EMAIL_NOT_CONFIGURED) }
+
+  /settings/run-reminders:
+    post:
+      tags: [Settings]
+      summary: Send the signed-in user's due reminders now
+      responses:
+        '200': { description: "`{ emails, interviews, followUps, failed }`" }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { description: Email is not configured on the server (EMAIL_NOT_CONFIGURED) }
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: accessToken
+  responses:
+    UserSession:
+      description: The signed-in user. Auth cookies are set or refreshed.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success: { type: boolean }
+              data:
+                type: object
+                properties:
+                  user: { $ref: '#/components/schemas/User' }
+    Application:
+      description: An application
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success: { type: boolean }
+              data:
+                type: object
+                properties:
+                  application: { $ref: '#/components/schemas/Application' }
+    ResumeCheck:
+      description: A resume check. `result` holds the score, categories, keyword match, issues and stats.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success: { type: boolean }
+              data:
+                type: object
+                properties:
+                  check: { $ref: '#/components/schemas/ResumeCheck' }
+    ValidationError:
+      description: Invalid input. `errors` lists the fields.
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Unauthorized:
+      description: Not signed in, or the session expired (codes NO_TOKEN, TOKEN_EXPIRED, TOKEN_INVALID)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    NotFound:
+      description: Not found, or not yours
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    RateLimited:
+      description: Too many requests (code RATE_LIMITED)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        message: { type: string }
+        code: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+    Credentials:
+      type: object
+      required: [name, email, password]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 80 }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8, maxLength: 72, description: At least one letter and one number }
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string, format: email }
+        settings: { type: object }
+        createdAt: { type: string, format: date-time }
+    Status:
+      type: string
+      enum: [Wishlist, Applied, Assessment, Interview, Final Round, Offer, Rejected]
+    JobType:
+      type: string
+      enum: [Internship, Full-time, Part-time, Contract]
+    Pagination:
+      type: object
+      properties:
+        page: { type: integer }
+        limit: { type: integer }
+        total: { type: integer }
+        totalPages: { type: integer }
+        hasNext: { type: boolean }
+        hasPrev: { type: boolean }
+    ApplicationInput:
+      type: object
+      required: [company, role]
+      properties:
+        company: { type: string, maxLength: 120 }
+        role: { type: string, maxLength: 120 }
+        status: { $ref: '#/components/schemas/Status' }
+        jobType: { $ref: '#/components/schemas/JobType' }
+        workMode: { type: string, enum: [On-site, Hybrid, Remote] }
+        location: { type: string, nullable: true, maxLength: 120 }
+        source: { type: string, nullable: true, maxLength: 80 }
+        link: { type: string, nullable: true, format: uri, description: http or https only }
+        salary: { type: string, nullable: true, maxLength: 60 }
+        appliedDate: { type: string, nullable: true, format: date }
+        followUpDate: { type: string, nullable: true, format: date }
+        notes: { type: string, nullable: true, maxLength: 2000 }
+    Application:
+      allOf:
+        - $ref: '#/components/schemas/ApplicationInput'
+        - type: object
+          properties:
+            id: { type: string }
+            order: { type: number, description: Position in its board column }
+            statusHistory:
+              type: array
+              items:
+                type: object
+                properties:
+                  status: { $ref: '#/components/schemas/Status' }
+                  at: { type: string, format: date-time }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+    ResumeCheck:
+      type: object
+      properties:
+        id: { type: string }
+        fileName: { type: string, nullable: true }
+        fileType: { type: string, enum: [pdf, docx, tex, txt, paste] }
+        pages: { type: integer, nullable: true }
+        jobTitle: { type: string, nullable: true }
+        jobDescription: { type: string, nullable: true }
+        score: { type: integer, minimum: 0, maximum: 100 }
+        label: { type: string, enum: [Excellent, Good, Needs work, Poor] }
+        application: { type: object, nullable: true, description: id, company, role and status of the linked application }
+        result: { type: object, description: categories, keywords, sections, contact, issues, skills and stats }
+        createdAt: { type: string, format: date-time }
+    InterviewInput:
+      type: object
+      required: [application, round, scheduledAt]
+      properties:
+        application: { type: string, description: Id of one of your applications }
+        round: { type: string, maxLength: 80 }
+        type: { type: string, enum: [Online assessment, Phone screen, Technical, HR, Managerial, Group discussion, Take-home, Other] }
+        scheduledAt: { type: string, format: date-time }
+        mode: { type: string, enum: [Online, On-site, Phone] }
+        meetingLink: { type: string, nullable: true, format: uri }
+        interviewer: { type: string, nullable: true, maxLength: 120 }
+        status: { type: string, enum: [Scheduled, Completed, Cancelled] }
+        outcome: { type: string, enum: [Pending, Passed, Failed] }
+        prepNotes: { type: string, nullable: true, maxLength: 2000 }
+        questionsAsked: { type: string, nullable: true, maxLength: 2000 }
