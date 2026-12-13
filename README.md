@@ -2,7 +2,7 @@
 
 A job application tracker for students and early-career developers. Keep every application in one place, move it through the hiring pipeline on a Kanban board, schedule interviews, see which channels actually work, and get an email before something needs your attention.
 
-[![CI](https://github.com/YOUR-USERNAME/cadence/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR-USERNAME/cadence/actions/workflows/ci.yml)
+
 
 **Live demo:** https://cadence-job-application-tracker.onrender.com/
 
