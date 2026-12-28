@@ -26,6 +26,8 @@ const schema = z.object({
   // Rate limits (requests per 15 minutes per IP) and how many reverse proxies sit in front of the API.
   AUTH_RATE_LIMIT_MAX: blank(z.coerce.number().int().min(1).default(20)),
   API_RATE_LIMIT_MAX: blank(z.coerce.number().int().min(1).default(300)),
+  PASSWORD_RESET_RATE_LIMIT_MAX: blank(z.coerce.number().int().min(1).default(10)),
+  PASSWORD_RESET_TTL_MINUTES: blank(z.coerce.number().int().min(5).max(1440).default(30)),
   RESUME_RATE_LIMIT_MAX: blank(z.coerce.number().int().min(1).default(30)),
   TRUST_PROXY: blank(z.coerce.number().int().min(0).default(1)),
 

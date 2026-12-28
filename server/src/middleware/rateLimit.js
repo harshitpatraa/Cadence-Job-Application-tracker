@@ -28,3 +28,12 @@ export const resumeLimiter = rateLimit({
   legacyHeaders: false,
   message: message('Too many resume checks. Try again in a few minutes.'),
 });
+
+// Password reset sends email and can be used to guess tokens, so it has its own strict limit.
+export const passwordResetLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: env.PASSWORD_RESET_RATE_LIMIT_MAX,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: message('Too many password reset attempts. Try again in a few minutes.'),
+});

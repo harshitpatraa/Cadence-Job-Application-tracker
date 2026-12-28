@@ -38,7 +38,7 @@ Copy your connection string, ending in `/cadence?retryWrites=true&w=majority`.
 3. It asks for the secret values:
    - `MONGO_URI`: your connection string.
    - `CLIENT_URL`: put `https://placeholder.vercel.app` for now. You fix it in step 6.
-   - SMTP values: leave empty for now, or fill them to turn on email reminders.
+   - SMTP values: these send email reminders **and password reset links**. Without them, nobody can reset a forgotten password on the live site, so fill them in before you share the link.
 4. Click **Apply**. The first deploy takes a few minutes.
 5. Open `https://YOUR-SERVICE.onrender.com/api/health`. You should see `"status":"ok"`.
 
@@ -100,6 +100,7 @@ Fix both for free: create an account at uptimerobot.com and add an **HTTP(s) mon
 | API returns errors about the database | `MONGO_URI` is wrong, or Atlas Network Access does not allow `0.0.0.0/0`. |
 | Page refresh on `/board` shows a 404 | The second rewrite in `client/vercel.json` is missing. |
 | First load takes a minute | Render's free API was asleep. See step 8. |
+| Password reset email never arrives | SMTP is not set on Render, or the details are wrong. Use **Settings → Send a test email** while signed in. Also check spam. A link works once and expires after 30 minutes. |
 | No emails | Leave SMTP empty or fill all of `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`. Use **Settings → Send a test email**. |
 
 ## Optional: other ways to run it

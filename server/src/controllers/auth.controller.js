@@ -56,7 +56,7 @@ export const register = asyncHandler(async (req, res) => {
 export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
-  const user = await User.findOne({ email }).select('+passwordHash +refreshTokens');
+  const user = await User.findOne({ email }).select('+passwordHash +refreshTokens +passwordReset');
   const valid = user
     ? await user.verifyPassword(password)
     : await bcrypt.compare(password, DUMMY_HASH).then(() => false);
@@ -65,6 +65,7 @@ export const login = asyncHandler(async (req, res) => {
     throw ApiError.unauthorized('Incorrect email or password', { code: 'INVALID_CREDENTIALS' });
   }
 
+  user.passwordReset = undefined; // they remembered it, so an emailed reset link should stop working
   await startSession(user, req, res);
   res.json({ success: true, data: { user } });
 });

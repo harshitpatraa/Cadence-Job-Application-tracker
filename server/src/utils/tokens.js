@@ -21,6 +21,12 @@ export const verifyRefreshToken = (token) => jwt.verify(token, env.JWT_REFRESH_S
 // Only a hash of the refresh token is stored, so a DB leak cannot be replayed as sessions.
 export const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
 
+/** A one-time password reset token. Only its hash is stored; the token itself goes in the email. */
+export function generateResetToken() {
+  const token = crypto.randomBytes(32).toString('base64url');
+  return { token, tokenHash: hashToken(token) };
+}
+
 // Cross-site deployments (Vercel client + Render API) need SameSite=None; Secure.
 const baseCookie = {
   httpOnly: true,

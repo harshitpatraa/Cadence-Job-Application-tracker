@@ -44,6 +44,12 @@ export default function Login() {
       }
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-g-md">
+        {location.state?.notice && !formError && (
+          <div role="status" className="flex items-start gap-g-sm rounded border border-success/40 bg-success-container/30 p-g-md text-body-md text-success-on">
+            <span className="icon icon-fill" aria-hidden="true">check_circle</span>
+            {location.state.notice}
+          </div>
+        )}
         {formError && (
           <div role="alert" className="flex items-start gap-g-sm rounded border border-error/40 bg-error-container/30 p-g-md text-body-md text-error-on">
             <span className="icon" aria-hidden="true">error</span>
@@ -52,6 +58,11 @@ export default function Login() {
         )}
         <Field label="Email" type="email" autoComplete="email" placeholder="you@college.edu" error={errors.email?.message} {...register('email')} />
         <Field label="Password" type="password" autoComplete="current-password" error={errors.password?.message} {...register('password')} />
+        <div className="-mt-g-sm text-right">
+          <Link to="/forgot-password" className="text-body-sm text-brand hover:underline">
+            Forgot password?
+          </Link>
+        </div>
         <button type="submit" className="btn-primary mt-g-xs" disabled={isSubmitting}>
           {isSubmitting ? 'Signing in' : 'Sign in'}
         </button>

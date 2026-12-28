@@ -3,9 +3,11 @@ import { Route, Routes } from 'react-router-dom';
 import AppShell from './components/AppShell';
 import { ProtectedRoute, PublicOnlyRoute } from './components/RouteGuards';
 import Dashboard from './pages/Dashboard';
+import ForgotPassword from './pages/ForgotPassword';
 import Login from './pages/Login';
 import NotFound from './pages/NotFound';
 import Register from './pages/Register';
+import ResetPassword from './pages/ResetPassword';
 
 // Heavier pages load when first opened, which keeps the first screen quick.
 const Analytics = lazy(() => import('./pages/Analytics'));
@@ -22,6 +24,10 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
       </Route>
+
+      {/* Open to everyone: a reset link must work even if someone is signed in on this browser. */}
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>

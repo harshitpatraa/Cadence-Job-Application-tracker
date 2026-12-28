@@ -20,6 +20,7 @@ A job application tracker for students and early-career developers. Keep every a
 - **Email reminders:** a digest before interviews and when follow-up dates arrive, with per-person settings.
 - **Resume checker:** upload a PDF, DOCX, LaTeX (`.tex`) or TXT resume (or paste the text or LaTeX source), optionally with a job description, and get an ATS-style score out of 100 with a breakdown, a keyword match, and a prioritised list of fixes. Check the same resume against other jobs without uploading again. [How the score works](docs/RESUME_SCORING.md).
 - **Accounts:** sign up and sign in with secure, rotating sessions. Everyone only ever sees their own data.
+- **Forgot password:** an emailed link, single use and valid for 30 minutes, that signs out every device when the password changes and sends a "your password was changed" email.
 
 ## Tech stack
 
@@ -39,6 +40,7 @@ A job application tracker for students and early-career developers. Keep every a
 - **Analytics from history.** Every stage change is recorded, so the funnel counts how far each application *ever* got. A rejected application still counts for the stages it reached.
 - **Reminders that never double-send.** Each interview and follow-up date is emailed once, a failed send is retried on the next run, and moving a date earns a fresh reminder. Anything a person typed is escaped before it goes into an email.
 - **A scorer you can explain.** The resume score is plain, deterministic rules (sections, contact details, action verbs and numbers in bullets, length, and a keyword match with required versus preferred skills), not a black box. Uploads are type-checked by content, limited in size and pages, read in memory and never written to disk. LaTeX source is converted without running it, and the converter is checked against PDFs compiled from real templates.
+- **Password reset done carefully.** The emailed token is random, stored only as a hash, single use, and replaced by any newer one. The form gives the same answer whether or not an email has an account, sends at most one email a minute per account, and responds without waiting for the mail server so timing reveals nothing. The link carries the token after a `#`, so it never reaches a server log or a Referer header. Claiming the link and changing the password is one atomic update, and a normal sign-in cancels a pending link.
 - **Defensive API.** Zod validation on every input, ownership checks on every query (other people's records look like they do not exist), escaped search, http/https-only links, rate limits on sign-in and email routes, and one consistent error format.
 - **Tests that match production.** Unit tests, database-free HTTP tests, and integration tests that run against a real MongoDB in CI. A test fails if a route is added without documenting it in `docs/openapi.yaml`.
 
@@ -75,12 +77,13 @@ In development the client proxies `/api` to port 5000, so no CORS setup is neede
 | `AUTH_RATE_LIMIT_MAX`, `API_RATE_LIMIT_MAX`, `RESUME_RATE_LIMIT_MAX` | no | `20`, `300`, `30` | Requests per 15 minutes per IP |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` | no | | Turns on email reminders |
 | `REMINDERS_ENABLED`, `REMINDER_TIMEZONE`, `FOLLOW_UP_HOUR` | no | `true`, `Asia/Kolkata`, `8` | Reminder job behaviour |
+| `PASSWORD_RESET_TTL_MINUTES`, `PASSWORD_RESET_RATE_LIMIT_MAX` | no | `30`, `10` | How long a reset link lasts, and reset requests per 15 minutes per IP |
 
 The client needs `VITE_API_URL` only when the API is on a different domain without a proxy. Leave it empty otherwise.
 
-### Email reminders
+### Email reminders and password reset
 
-Add the `SMTP_*` and `EMAIL_FROM` values to `server/.env` and restart. For Gmail, turn on 2-step verification, create an App Password at https://myaccount.google.com/apppasswords, and use it as `SMTP_PASS`. Then open **Settings** and use **Send a test email**. The job runs hourly while the server is awake.
+Add the `SMTP_*` and `EMAIL_FROM` values to `server/.env` and restart. For Gmail, turn on 2-step verification, create an App Password at https://myaccount.google.com/apppasswords, and use it as `SMTP_PASS`. Then open **Settings** and use **Send a test email**. The same settings send password reset emails. Without them, local development prints the reset link in the server terminal instead, and production sends nothing, so set them before you deploy. The job runs hourly while the server is awake.
 
 ## Tests
 
@@ -92,7 +95,7 @@ npm test                      # unit tests, HTTP tests without a database, and t
 MONGO_URI_TEST=mongodb://127.0.0.1:27017/cadence_test npm test
 ```
 
-The integration suite covers sign-up, sessions and token rotation, resume uploads and scoring, application CRUD, the board and its ordering, interviews, analytics, settings and reminder emails (it starts a local mail server to read the emails). For databases without collation support, add `TEST_DB_NO_COLLATION=1`.
+The integration suite covers sign-up, sessions and token rotation, resume uploads and scoring, application CRUD, the board and its ordering, interviews, analytics, settings and reminder emails (it starts a local mail server to read the emails). Databases that lack some MongoDB features (for example FerretDB) can run the suite with `TEST_DB_NO_COLLATION=1` (no case-insensitive sorting) and `TEST_DB_NON_ATOMIC=1` (single-document updates are not atomic). Real MongoDB and Atlas need neither.
 
 ## API
 
@@ -129,5 +132,5 @@ docs/            OpenAPI spec, deployment guide, screenshots
 
 - Reminders run inside the API process, so they only go out while the server is awake (see the deployment guide for a free keep-awake monitor).
 - Dates are stored as calendar days (UTC), and reminder times follow one server timezone setting rather than a per-person timezone.
-- No password reset or email verification yet.
+- No email verification at sign-up yet, and no "change password" screen for signed-in users (use Forgot password).
 - The resume score is an estimate from common ATS checks, not any company's real software, and it favours software resumes. See [docs/RESUME_SCORING.md](docs/RESUME_SCORING.md).

@@ -11,6 +11,15 @@ const refreshTokenSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const passwordResetSchema = new mongoose.Schema(
+  {
+    tokenHash: { type: String, required: true },
+    expiresAt: { type: Date, required: true },
+    requestedAt: { type: Date, required: true },
+  },
+  { _id: false }
+);
+
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 80 },
@@ -24,6 +33,8 @@ const userSchema = new mongoose.Schema(
     },
     passwordHash: { type: String, required: true, select: false },
     refreshTokens: { type: [refreshTokenSchema], default: [], select: false },
+    // A pending password reset: one at a time, single use, hashed, short-lived.
+    passwordReset: { type: passwordResetSchema, select: false },
     settings: {
       reminders: {
         enabled: { type: Boolean, default: true },
@@ -51,6 +62,7 @@ userSchema.set('toJSON', {
     delete ret._id;
     delete ret.passwordHash;
     delete ret.refreshTokens;
+    delete ret.passwordReset;
     return ret;
   },
 });

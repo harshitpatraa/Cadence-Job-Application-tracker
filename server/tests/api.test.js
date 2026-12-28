@@ -84,6 +84,18 @@ describe('API (no database)', () => {
     assert.equal((await call('GET', '/api/auth/me', undefined, { cookie: `accessToken=${wrongSecret}` })).body.code, 'TOKEN_INVALID');
   });
 
+  it('rejects malformed password reset requests before touching the database', async () => {
+    const forgot = await call('POST', '/api/auth/forgot-password', { email: 'nope' });
+    assert.equal(forgot.status, 400);
+    assert.equal(forgot.body.code, 'VALIDATION_ERROR');
+    const reset = await call('POST', '/api/auth/reset-password', { token: 'short', password: 'Password123' });
+    assert.equal(reset.status, 400);
+    assert.ok(reset.body.errors.some((e) => e.field === 'token'));
+    const weak = await call('POST', '/api/auth/reset-password', { token: 'a'.repeat(43), password: 'weak' });
+    assert.ok(weak.body.errors.some((e) => e.field === 'password'));
+    assert.equal((await call('POST', '/api/auth/reset-password/check', { token: '' })).status, 400);
+  });
+
   it('rate limits sign-in attempts', async () => {
     // AUTH_RATE_LIMIT_MAX is 3 for this suite. Invalid bodies are rejected before the database is touched.
     const first = await call('POST', '/api/auth/register', { name: 'x', email: 'nope', password: 'short' });

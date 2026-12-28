@@ -1,7 +1,8 @@
 // End-to-end tests against a real MongoDB. They only run when MONGO_URI_TEST is set, for example:
 //   MONGO_URI_TEST=mongodb://127.0.0.1:27017/cadence_test npm test
 // WARNING: the database named in MONGO_URI_TEST is wiped at the start of the run.
-// Databases that do not support collation (for example FerretDB) can run the rest with TEST_DB_NO_COLLATION=1.
+// Databases that do not support collation (for example FerretDB) can run the rest with TEST_DB_NO_COLLATION=1,
+// and ones without atomic single-document updates also need TEST_DB_NON_ATOMIC=1.
 
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
