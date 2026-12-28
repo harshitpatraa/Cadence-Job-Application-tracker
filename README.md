@@ -2,14 +2,9 @@
 
 A job application tracker for students and early-career developers. Keep every application in one place, move it through the hiring pipeline on a Kanban board, schedule interviews, see which channels actually work, and get an email before something needs your attention.
 
-[![CI](https://github.com/YOUR-USERNAME/cadence/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR-USERNAME/cadence/actions/workflows/ci.yml)
 
-**Live demo:** https://YOUR-APP.vercel.app
 
-<!-- Add your screenshots to docs/screenshots (see the README there), then these will show. -->
-![Dashboard](docs/screenshots/dashboard.png)
-![Kanban board](docs/screenshots/board.png)
-![Analytics](docs/screenshots/analytics.png)
+**Live demo:** https://cadence-job-application-tracker.onrender.com/
 
 ## Features
 
@@ -31,7 +26,7 @@ A job application tracker for students and early-career developers. Keep every a
 | Email and jobs | Nodemailer, node-cron |
 | Resume parsing | multer (uploads), unpdf (PDF), mammoth (DOCX) |
 | Quality | node:test, GitHub Actions CI, OpenAPI document checked against the code |
-| Hosting | Vercel (client), Render (API), MongoDB Atlas (database) |
+| Hosting | Render (client), Render (API), MongoDB Atlas (database) |
 
 ## Engineering highlights
 
